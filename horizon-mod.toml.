@@ -1,0 +1,8 @@
+id = "arms"
+name = "Arms"
+version = "1.0.0"
+api = "0.1"
+side = "client"
+description = "Deixa os braços em primeira pessoa menores, ocupando menos tela."
+capabilities = ["render"]
+experimental = ["render"]
