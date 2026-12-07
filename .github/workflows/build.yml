@@ -1,0 +1,34 @@
+name: Build Arms hmod
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buscar o horizon.wit no repositorio do Pojarush
+        run: |
+          git clone --depth 1 https://github.com/WandersTest3/Pojarush_Test3 pojarush-src
+          WIT=$(grep -rl "package horizon:mods@0.1.0" pojarush-src --include=*.wit | head -1)
+          test -n "$WIT" || { echo "horizon.wit nao encontrado"; exit 1; }
+          cp "$WIT" horizon.wit
+          echo "Usando: $WIT"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-tools
+      - name: Compilar
+        run: cargo build --release --target wasm32-unknown-unknown
+      - name: Virar componente e empacotar
+        run: |
+          wasm-tools component new target/wasm32-unknown-unknown/release/arms.wasm -o mod.wasm
+          wasm-tools validate --features component-model mod.wasm
+          zip -X arms.hmod horizon-mod.toml mod.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arms-hmod
+          path: arms.hmod
